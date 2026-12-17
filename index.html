@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ECN 1463 · Révision microéconomique</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f9f9f7;
+  --ink: #1a1c1b;
+  --pine: #1a4d3e;
+  --pine-soft: #2d6a54;
+  --clay: #c4a574;
+  --clay-soft: #e8d5b5;
+  --card: #ffffff;
+  --muted: #5c5e5c;
+  --border: #e8e6e1;
+  --shadow: 0 8px 30px rgba(26,28,27,0.06);
+  --radius: 18px;
+  --font-display: "Fraunces", serif;
+  --font-body: "Outfit", system-ui, sans-serif;
+}
+[data-theme="dark"] {
+  --bg: #121413;
+  --ink: #f4f3ef;
+  --pine: #4ecca3;
+  --pine-soft: #3a9b7a;
+  --clay: #d4b48c;
+  --clay-soft: #3a3228;
+  --card: #1c1e1d;
+  --muted: #a0a39f;
+  --border: #2a2c2b;
+  --shadow: 0 8px 30px rgba(0,0,0,0.4);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-weight: 400;
+  line-height: 1.55;
+  min-height: 100vh;
+  cursor: none;
+  overflow-x: hidden;
+}
+.cursor {
+  position: fixed;
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--pine);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%, -50%);
+  transition: width 0.2s, height 0.2s, background 0.2s;
+  mix-blend-mode: difference;
+}
+.cursor.hover { width: 40px; height: 40px; background: rgba(26,77,62,0.15); border-color: var(--clay); }
+.loader {
+  position: fixed; inset: 0;
+  background: var(--bg);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  z-index: 10000;
+  transition: opacity 0.6s ease, visibility 0.6s;
+}
+.loader.hidden { opacity: 0; visibility: hidden; }
+.loader-ring {
+  width: 48px; height: 48px;
+  border: 3px solid var(--border);
+  border-top-color: var(--pine);
+  border-radius: 50%;
+  animation: spin 0.9s linear infinite;
+}
+.loader p { margin-top: 1.2rem; font-family: var(--font-display); font-size: 1.1rem; color: var(--pine); }
+@keyframes spin { to { transform: rotate(360deg); } }
+header {
+  position: sticky; top: 0; z-index: 100;
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  padding: 0.85rem 1.5rem;
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+}
+.logo { font-family: var(--font-display); font-weight: 700; font-size: 1.35rem; letter-spacing: -0.02em; }
+.logo span { color: var(--pine); }
+.progress-wrap { flex: 1; max-width: 280px; height: 6px; background: var(--border); border-radius: 99px; overflow: hidden; }
+.progress-bar { height: 100%; background: linear-gradient(90deg, var(--pine), var(--clay)); width: 0%; transition: width 0.5s ease; }
+.theme-btn, .nav-btn {
+  background: var(--card);
+  border: 1px solid var(--border);
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 0.45rem 0.9rem;
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.theme-btn:hover, .nav-btn:hover { border-color: var(--pine); color: var(--pine); }
+main { max-width: 1120px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+.hero {
+  text-align: center;
+  padding: 2.5rem 1rem 3rem;
+}
+.hero h1 {
+  font-family: var(--font-display);
+  font-size: clamp(2.4rem, 5vw, 3.6rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  margin-bottom: 0.8rem;
+}
+.hero h1 em { font-style: italic; color: var(--pine); }
+.hero p { max-width: 640px; margin: 0 auto 1.5rem; color: var(--muted); font-size: 1.05rem; }
+.personal-note {
+  display: inline-block;
+  background: var(--clay-soft);
+  color: var(--ink);
+  padding: 0.6rem 1rem;
+  border-radius: 999px;
+  font-size: 0.88rem;
+  margin-top: 0.5rem;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1.1rem;
+  margin-top: 1rem;
+}
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.35rem 1.4rem 1.2rem;
+  box-shadow: var(--shadow);
+  transition: transform 0.25s ease, border-color 0.25s, box-shadow 0.25s;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+}
+.card::before {
+  content: "";
+  position: absolute; top: 0; left: 0; width: 4px; height: 100%;
+  background: var(--pine);
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform 0.3s;
+}
+.card:hover { transform: translateY(-4px); border-color: var(--pine); box-shadow: 0 14px 40px rgba(26,77,62,0.1); }
+.card:hover::before { transform: scaleY(1); }
+.card .num {
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  color: var(--pine);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 0.4rem;
+}
+.card h3 { font-family: var(--font-display); font-size: 1.22rem; font-weight: 600; line-height: 1.25; margin-bottom: 0.5rem; }
+.card p { font-size: 0.88rem; color: var(--muted); }
+.badge {
+  display: inline-block;
+  margin-top: 0.8rem;
+  font-size: 0.72rem;
+  background: var(--clay-soft);
+  color: var(--ink);
+  padding: 0.2rem 0.55rem;
+  border-radius: 99px;
+}
+.detail, .applied {
+  display: none;
+  animation: fadeIn 0.4s ease;
+}
+.detail.active, .applied.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.detail-header { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+.detail-header h2 { font-family: var(--font-display); font-size: 2rem; flex: 1; }
+.concepts { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1rem 0 1.5rem; }
+.chip {
+  background: var(--clay-soft);
+  border: 1px solid var(--border);
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.82rem;
+}
+.summary {
+  background: var(--card);
+  border-left: 4px solid var(--pine);
+  padding: 1.2rem 1.4rem;
+  border-radius: 0 var(--radius) var(--radius) 0;
+  margin-bottom: 2rem;
+  line-height: 1.65;
+}
+.quiz-item {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.3rem 1.4rem;
+  margin-bottom: 1rem;
+}
+.quiz-item h4 { font-size: 1.05rem; margin-bottom: 0.9rem; font-weight: 500; }
+.options { display: flex; flex-direction: column; gap: 0.5rem; }
+.option {
+  background: var(--bg);
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  padding: 0.75rem 1rem;
+  text-align: left;
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  color: var(--ink);
+  cursor: pointer;
+  transition: all 0.18s;
+}
+.option:hover { border-color: var(--pine); }
+.option.correct { background: #e8f5ee; border-color: var(--pine); color: var(--pine); }
+.option.wrong { background: #fdeaea; border-color: #c45c5c; color: #8a3030; }
+.feedback { margin-top: 0.7rem; font-size: 0.88rem; color: var(--muted); min-height: 1.2em; }
+.applied-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1rem; margin-top: 1.5rem; }
+.applied-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.3rem;
+}
+.applied-card h3 { font-family: var(--font-display); color: var(--pine); margin-bottom: 0.6rem; }
+footer { text-align: center; padding: 2rem 1rem 3rem; color: var(--muted); font-size: 0.85rem; }
+@media (max-width: 640px) {
+  .progress-wrap { display: none; }
+  header { padding: 0.7rem 1rem; }
+}
+</style>
+</head>
+<body>
+<div class="cursor" id="cursor"></div>
+<div class="loader" id="loader">
+  <div class="loader-ring"></div>
+  <p>Préparation de tes cartes…</p>
+</div>
+
+<header>
+  <div class="logo">ECN <span>1463</span></div>
+  <div class="progress-wrap"><div class="progress-bar" id="progress"></div></div>
+  <div style="display:flex;gap:0.5rem;">
+    <button class="nav-btn" id="homeBtn">Accueil</button>
+    <button class="nav-btn" id="appliedBtn">Examen appliqué</button>
+    <button class="theme-btn" id="themeBtn">☾</button>
+  </div>
+</header>
+
+<main>
+  <section id="dashboard">
+    <div class="hero">
+      <h1>Révision <em>photographique</em></h1>
+      <p>Un cahier visuel pour ECN 1463. Reconnais les concepts, avance à ton rythme. Chaque séance est une carte claire — pas de rappel libre, seulement de la reconnaissance.</p>
+      <div class="personal-note">Pour l’entrepreneur camerounais au Canada qui transforme le pain de haricots en chaînes urbaines et construit DALOVAAS.</div>
+    </div>
+    <div class="grid" id="sessionGrid"></div>
+  </section>
+
+  <section class="detail" id="detail">
+    <div class="detail-header">
+      <button class="nav-btn" id="backBtn">← Séances</button>
+      <h2 id="detailTitle"></h2>
+    </div>
+    <div class="concepts" id="concepts"></div>
+    <div class="summary" id="summary"></div>
+    <h3 style="font-family:var(--font-display);margin-bottom:1rem;">Quiz de reconnaissance</h3>
+    <div id="quizContainer"></div>
+  </section>
+
+  <section class="applied" id="applied">
+    <div class="detail-header">
+      <button class="nav-btn" id="backApplied">← Accueil</button>
+      <h2>Examen appliqué · Groupe Dynamite</h2>
+    </div>
+    <p style="margin-bottom:1.5rem;color:var(--muted);max-width:720px;">Poste : Analyste connaissance clientèle. Tu incarnes la voix du client, mènes des études, construis des personas, suis la concurrence et mesures la performance marketing. Voici comment les séances du cours te préparent.</p>
+    <div class="applied-grid" id="appliedGrid"></div>
+  </section>
+</main>
+
+<footer>
+  ECN 1463 · UQO · Cahier de révision autonome · 2026
+</footer>
+
+<script>
+const sessions = [
+  {
+    id: "02",
+    title: "Marché et allocation des ressources",
+    concepts: ["Rareté", "Coût d’opportunité", "Offre & demande", "Équilibre", "Surplus", "Allocation efficiente"],
+    summary: "Le marché alloue les ressources rares via le système des prix. L’équilibre se forme où quantité offerte = quantité demandée. Les surplus du consommateur et du producteur mesurent le bien-être. Les interventions (taxes, prix plafonds) déplacent l’équilibre et créent des pertes sèches. Le coût d’opportunité guide chaque choix.",
+    quiz: [
+      { q: "Quel concept mesure ce à quoi on renonce en choisissant une option plutôt qu’une autre ?", options: ["Élasticité-prix", "Coût d’opportunité", "Surplus du producteur", "Barrière à l’entrée"], correct: 1, expl: "Le coût d’opportunité est le coût de la meilleure alternative abandonnée." },
+      { q: "À l’équilibre de marché, que se passe-t-il ?", options: ["La demande est toujours supérieure à l’offre", "Quantité offerte = quantité demandée", "Le prix est fixé par l’État", "Les firmes font des profits anormaux"], correct: 1, expl: "L’équilibre est le point où les plans des acheteurs et des vendeurs coïncident." },
+      { q: "Le surplus du consommateur est…", options: ["La différence entre le prix payé et le coût de production", "La différence entre la disposition à payer et le prix effectivement payé", "Le profit total de la firme", "La perte sèche d’une taxe"], correct: 1, expl: "C’est l’aire sous la courbe de demande et au-dessus du prix." }
+    ]
+  },
+  {
+    id: "03",
+    title: "Microéconomique traditionnelle de la consommation",
+    concepts: ["Utilité", "Courbes d’indifférence", "Contrainte budgétaire", "TMS", "Choix optimal", "Effet revenu & substitution"],
+    summary: "Le consommateur maximise son utilité sous contrainte budgétaire. Les courbes d’indifférence représentent les combinaisons de biens qui procurent le même niveau de satisfaction. L’optimum est atteint où le taux marginal de substitution égale le rapport des prix. Les variations de prix se décomposent en effet de substitution et effet de revenu.",
+    quiz: [
+      { q: "Le choix optimal du consommateur se trouve…", options: ["Là où la courbe d’indifférence est la plus plate", "Au point de tangence entre la contrainte budgétaire et une courbe d’indifférence", "Toujours au milieu de la contrainte", "Quand l’utilité marginale est nulle"], correct: 1, expl: "TMS = Px/Py au point de tangence." },
+      { q: "Le TMS (taux marginal de substitution) représente…", options: ["Le prix relatif des biens", "La quantité d’un bien qu’on est prêt à céder pour un peu plus de l’autre, à utilité constante", "L’élasticité de la demande", "Le coût marginal de production"], correct: 1, expl: "C’est la pente de la courbe d’indifférence." },
+      { q: "Si le prix d’un bien baisse, l’effet de substitution pousse généralement à…", options: ["En consommer moins", "En consommer plus", "Ne rien changer", "Acheter uniquement des biens de luxe"], correct: 1, expl: "Le bien devient relativement moins cher, on le substitue aux autres." }
+    ]
+  },
+  {
+    id: "04",
+    title: "Microéconomique traditionnelle de la production",
+    concepts: ["Fonction de production", "Isoquants", "Coûts fixes & variables", "Coût marginal", "Économies d’échelle", "Productivité marginale"],
+    summary: "La firme combine des facteurs (travail, capital) pour produire. Les isoquants montrent les combinaisons de facteurs qui donnent le même output. Les coûts se divisent en fixes et variables. Le coût marginal guide les décisions de production. Les économies d’échelle apparaissent quand le coût moyen diminue avec le volume.",
+    quiz: [
+      { q: "Le coût marginal est…", options: ["Le coût total divisé par la quantité", "Le coût additionnel d’une unité supplémentaire", "Toujours égal au coût fixe", "Le prix de vente minimal"], correct: 1, expl: "Cm = ΔCT / ΔQ." },
+      { q: "Des économies d’échelle existent lorsque…", options: ["Le coût moyen augmente avec la production", "Le coût moyen diminue avec l’augmentation de la production", "Le coût fixe est nul", "La firme est en monopole"], correct: 1, expl: "CM baisse à mesure que Q augmente (sur une plage donnée)." },
+      { q: "Un isoquant représente…", options: ["Les combinaisons de biens qui donnent la même utilité", "Les combinaisons de facteurs qui donnent le même niveau de production", "La contrainte budgétaire de la firme", "La courbe d’offre"], correct: 1, expl: "Analogue aux courbes d’indifférence, mais pour la production." }
+    ]
+  },
+  {
+    id: "05",
+    title: "Concurrence parfaite et structures de marché",
+    concepts: ["Preneur de prix", "P = Cm", "Profit nul à long terme", "Libre entrée", "Seuil de fermeture", "Efficience allocative"],
+    summary: "En concurrence parfaite, les firmes sont preneuses de prix. Elles produisent là où P = Cm. À long terme, libre entrée et sortie mènent à un profit économique nul (P = min CM). Le marché est efficient : le surplus total est maximisé. Le seuil de fermeture à court terme est le minimum du coût variable moyen.",
+    quiz: [
+      { q: "En concurrence parfaite, la firme maximise son profit lorsque…", options: ["P = min CM", "P = Cm", "P > Cm toujours", "La production est nulle"], correct: 1, expl: "Condition d’optimum : recette marginale = coût marginal, et Rm = P." },
+      { q: "À long terme en concurrence parfaite, le profit économique…", options: ["Est toujours positif", "Est nul", "Est négatif", "Dépend de la publicité"], correct: 1, expl: "Libre entrée érode les profits jusqu’à P = min CM." },
+      { q: "Une firme en concurrence parfaite est…", options: ["Faiseuse de prix", "Preneuse de prix", "En situation de monopole local", "Protégée par des barrières"], correct: 1, expl: "Elle subit le prix de marché et ne peut l’influencer." }
+    ]
+  },
+  {
+    id: "07",
+    title: "Structures de marché non concurrentielles",
+    concepts: ["Monopole", "Oligopole", "Concurrence monopolistique", "Barrières à l’entrée", "Pouvoir de marché", "Discrimination de prix"],
+    summary: "Quand la concurrence n’est pas parfaite, les firmes ont un pouvoir de marché : elles fixent P > Cm. Le monopole maximise le profit là où Rm = Cm, avec P > Rm. L’oligopole se caractérise par l’interdépendance stratégique. La concurrence monopolistique combine différenciation et libre entrée. Les barrières (légales, d’échelle, de coût) protègent ces structures.",
+    quiz: [
+      { q: "Dans un monopole, la relation entre prix et recette marginale est…", options: ["P = Rm", "P > Rm", "P < Rm", "P = Cm toujours"], correct: 1, expl: "La courbe de Rm est en dessous de la demande." },
+      { q: "La concurrence monopolistique se distingue de la concurrence parfaite principalement par…", options: ["L’absence de libre entrée", "La différenciation des produits", "L’existence de coûts fixes nuls", "Un profit positif à long terme garanti"], correct: 1, expl: "Produits différenciés, mais libre entrée à long terme." },
+      { q: "Une barrière à l’entrée peut être…", options: ["Un prix élevé", "Des économies d’échelle importantes ou un brevet", "Une courbe d’offre plate", "Un surplus du consommateur élevé"], correct: 1, expl: "Échelles, brevets, contrôle de ressources, réglementation…" }
+    ]
+  },
+  {
+    id: "08",
+    title: "Marché des facteurs de production",
+    concepts: ["Demande dérivée", "Productivité marginale", "Valeur du produit marginal", "Offre de travail", "Rente", "Équilibre du marché du travail"],
+    summary: "La demande de facteurs est une demande dérivée de la demande des biens qu’ils permettent de produire. Une firme embauche jusqu’à ce que la valeur du produit marginal égale le prix du facteur. Sur le marché du travail, l’offre dépend des préférences loisir/consommation et du salaire. Les rentes apparaissent quand l’offre est inélastique.",
+    quiz: [
+      { q: "La demande de travail est dite « dérivée » parce que…", options: ["Elle dépend du salaire minimum", "Elle découle de la demande pour le bien produit", "Elle est toujours inélastique", "Elle est fixée par les syndicats"], correct: 1, expl: "On demande du travail pour produire des biens demandés par les consommateurs." },
+      { q: "La firme embauche un travailleur supplémentaire tant que…", options: ["Le salaire est inférieur au coût fixe", "La valeur du produit marginal ≥ salaire", "La productivité moyenne augmente", "Le profit total est positif"], correct: 1, expl: "Condition : VPm = w." },
+      { q: "Une rente économique sur un facteur apparaît surtout lorsque…", options: ["L’offre est parfaitement élastique", "L’offre est inélastique", "La demande est nulle", "Il y a concurrence parfaite parfaite"], correct: 1, expl: "Plus l’offre est inélastique, plus le facteur capture une rente." }
+    ]
+  },
+  {
+    id: "09",
+    title: "Analyse stratégique de la concurrence (Porter, chaîne de valeur)",
+    concepts: ["5 forces de Porter", "Groupes stratégiques", "Chaîne de valeur", "Stratégies génériques", "Domination par les coûts", "Différenciation", "Niche"],
+    summary: "Porter analyse l’intensité concurrentielle d’un secteur via cinq forces (+ la demande). Les groupes stratégiques regroupent les firmes aux stratégies similaires. La chaîne de valeur décompose les activités pour repérer les sources de coût et de différenciation. Les stratégies génériques visent à maximiser (P – CM) : domination par les coûts, différenciation ou focalisation (niche).",
+    quiz: [
+      { q: "Les cinq forces de Porter mesurent…", options: ["Le profit comptable d’une firme", "L’intensité concurrentielle et la rentabilité potentielle d’un secteur", "La productivité marginale du travail", "L’élasticité de la demande"], correct: 1, expl: "Rivalité, entrants, substituts, pouvoir clients, pouvoir fournisseurs." },
+      { q: "La chaîne de valeur sert principalement à…", options: ["Fixer le prix de vente", "Comparer la structure de coûts et identifier les activités créatrices de valeur", "Calculer le surplus du consommateur", "Déterminer le coût d’opportunité"], correct: 1, expl: "Activités principales et de soutien." },
+      { q: "Une stratégie de différenciation consiste à…", options: ["Produire au coût le plus bas possible", "Rendre le produit perçu comme unique par un segment", "Se concentrer uniquement sur les coûts fixes", "Éviter toute publicité"], correct: 1, expl: "Le client accepte de payer un premium pour cette unicité." }
+    ]
+  },
+  {
+    id: "10",
+    title: "Gouvernance corporative I (coûts de transaction, droits de propriété)",
+    concepts: ["Coûts de transaction", "Spécificité des actifs", "Droits de propriété", "Frontières de la firme", "Faire / faire faire", "Opportunisme", "Rationalité limitée"],
+    summary: "La firme existe parce que le marché a des coûts (recherche, contrats, opportunisme). Plus les actifs sont spécifiques, plus on internalise. Les droits de propriété influencent les incitations. Les frontières de la firme (faire, acquérir, externaliser, allier) résultent de la comparaison entre coûts de marché et coûts de hiérarchie. Hypothèses réalistes : rationalité limitée, asymétrie d’information, opportunisme.",
+    quiz: [
+      { q: "Selon Coase et Williamson, on internalise une activité surtout lorsque…", options: ["Les coûts de transaction sont faibles", "La spécificité des actifs est élevée", "Le marché est parfaitement concurrentiel", "Il n’y a aucun risque"], correct: 1, expl: "Actifs spécifiques + fréquence + incertitude → intégration." },
+      { q: "Les droits de propriété sont importants parce qu’ils…", options: ["Éliminent tous les coûts", "Influencent les incitations et l’efficience de l’allocation", "Déterminent uniquement le prix de marché", "Sont toujours publics"], correct: 1, expl: "Qui possède quoi détermine qui a intérêt à investir et à entretenir." },
+      { q: "L’opportunisme désigne…", options: ["La maximisation du bien-être collectif", "La tendance à poursuivre son intérêt personnel, éventuellement au détriment des autres", "La rationalité parfaite", "L’absence de coûts de transaction"], correct: 1, expl: "Une des hypothèses comportementales de la nouvelle économie institutionnelle." }
+    ]
+  },
+  {
+    id: "11",
+    title: "Réponses à la mondialisation",
+    concepts: ["Avantages comparatifs", "Chaînes de valeur globales", "Délocalisation", "Stratégies d’adaptation", "Protectionnisme vs ouverture", "Innovation et compétitivité"],
+    summary: "Face à la mondialisation, les firmes répondent par la spécialisation selon les avantages comparatifs, l’intégration dans des chaînes de valeur globales, la délocalisation sélective ou le renforcement local. Les réponses stratégiques combinent coûts, différenciation et ancrage. Les politiques publiques (ouverture, aides, normes) modulent ces réponses. L’innovation et la montée en gamme restent des leviers centraux pour rester compétitif.",
+    quiz: [
+      { q: "L’avantage comparatif explique…", options: ["Pourquoi une firme domine toujours son marché local", "Pourquoi les pays se spécialisent dans ce qu’ils produisent relativement mieux", "L’existence des monopoles naturels", "Le coût d’opportunité nul"], correct: 1, expl: "Spécialisation et gains à l’échange même si un pays est moins productif en absolu." },
+      { q: "Une réponse stratégique typique à la mondialisation pour une firme de mode peut être…", options: ["Ignorer complètement les marchés étrangers", "Combiner production optimisée (coûts) et différenciation de marque", "Fixer des prix uniquement selon le coût marginal local", "Éviter toute analyse de la chaîne de valeur"], correct: 1, expl: "Stratégies hybrides : coûts + différenciation + adaptation locale." },
+      { q: "Les chaînes de valeur globales permettent…", options: ["De tout produire dans un seul pays", "De fragmenter les activités là où elles sont le plus efficientes", "D’éliminer les coûts de transaction", "De supprimer la concurrence"], correct: 1, expl: "Conception ici, production là, distribution ailleurs." }
+    ]
+  }
+];
+
+const appliedMappings = [
+  {
+    session: "Séance 02 – Marché et allocation",
+    tasks: "Comprendre les déterminants de la demande client (prix, revenu, préférences, tendances) et comment le marché alloue l’attention et les dépenses des consommatrices.",
+    link: "Offre/demande, équilibre, surplus, élasticités implicites dans les comportements d’achat."
+  },
+  {
+    session: "Séance 03 – Consommation",
+    tasks: "Construire des personas et analyser les préférences, les contraintes (budget temps/argent) et les choix des clientes via sondages, entrevues et données comportementales.",
+    link: "Utilité, courbes d’indifférence, TMS, effets revenu/substitution appliqués aux décisions d’achat mode."
+  },
+  {
+    session: "Séance 05 – Concurrence parfaite",
+    tasks: "Situer le positionnement prix de Dynamite/Garage par rapport à un marché concurrentiel de référence et comprendre les limites de la pure concurrence dans la mode.",
+    link: "Preneur de prix, P = Cm, libre entrée — contraste avec la réalité différenciée du retail."
+  },
+  {
+    session: "Séance 07 – Structures non concurrentielles",
+    tasks: "Analyser le pouvoir de marché des marques, la différenciation, les barrières (marque, distribution) et la concurrence monopolistique dans le prêt-à-porter accessible.",
+    link: "Monopole, concurrence monopolistique, P > Cm, discrimination de prix (promotions, segments)."
+  },
+  {
+    session: "Séance 09 – Analyse stratégique (Porter)",
+    tasks: "Suivre la concurrence, cartographier les forces du secteur mode, analyser la chaîne de valeur (sourcing, design, retail, digital) et recommander des positionnements.",
+    link: "5 forces, groupes stratégiques, chaîne de valeur, stratégies génériques (coûts, différenciation, niche)."
+  }
+];
+
+let progress = JSON.parse(localStorage.getItem("ecn1463-progress") || "{}");
+let currentTheme = localStorage.getItem("ecn1463-theme") || "light";
+
+function applyTheme() {
+  document.documentElement.setAttribute("data-theme", currentTheme);
+  document.getElementById("themeBtn").textContent = currentTheme === "dark" ? "☀" : "☾";
+}
+applyTheme();
+
+function updateProgress() {
+  const total = sessions.length;
+  const done = Object.keys(progress).filter(k => progress[k]).length;
+  const pct = Math.round((done / total) * 100);
+  document.getElementById("progress").style.width = pct + "%";
+}
+updateProgress();
+
+function renderDashboard() {
+  const grid = document.getElementById("sessionGrid");
+  grid.innerHTML = sessions.map(s => `
+    <article class="card" data-id="${s.id}">
+      <div class="num">Séance ${s.id}</div>
+      <h3>${s.title}</h3>
+      <p>${s.concepts.slice(0, 3).join(" · ")}…</p>
+      <span class="badge">${progress[s.id] ? "✓ Quiz fait" : "À explorer"}</span>
+    </article>
+  `).join("");
+  grid.querySelectorAll(".card").forEach(card => {
+    card.addEventListener("click", () => openSession(card.dataset.id));
+  });
+}
+
+function openSession(id) {
+  const s = sessions.find(x => x.id === id);
+  document.getElementById("dashboard").style.display = "none";
+  document.getElementById("applied").classList.remove("active");
+  document.getElementById("detail").classList.add("active");
+  document.getElementById("detailTitle").textContent = `Séance ${s.id} · ${s.title}`;
+  document.getElementById("concepts").innerHTML = s.concepts.map(c => `<span class="chip">${c}</span>`).join("");
+  document.getElementById("summary").textContent = s.summary;
+  const quizCont = document.getElementById("quizContainer");
+  quizCont.innerHTML = s.quiz.map((q, qi) => `
+    <div class="quiz-item" data-qi="${qi}">
+      <h4>${qi + 1}. ${q.q}</h4>
+      <div class="options">
+        ${q.options.map((opt, oi) => `<button class="option" data-oi="${oi}">${opt}</button>`).join("")}
+      </div>
+      <div class="feedback"></div>
+    </div>
+  `).join("");
+  quizCont.querySelectorAll(".quiz-item").forEach(item => {
+    const qi = +item.dataset.qi;
+    const q = s.quiz[qi];
+    item.querySelectorAll(".option").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (item.dataset.answered) return;
+        item.dataset.answered = "1";
+        const oi = +btn.dataset.oi;
+        item.querySelectorAll(".option").forEach(b => {
+          const bio = +b.dataset.oi;
+          if (bio === q.correct) b.classList.add("correct");
+          else if (bio === oi) b.classList.add("wrong");
+        });
+        item.querySelector(".feedback").textContent = q.expl;
+        progress[s.id] = true;
+        localStorage.setItem("ecn1463-progress", JSON.stringify(progress));
+        updateProgress();
+        renderDashboard();
+      });
+    });
+  });
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function renderApplied() {
+  const grid = document.getElementById("appliedGrid");
+  grid.innerHTML = appliedMappings.map(m => `
+    <div class="applied-card">
+      <h3>${m.session}</h3>
+      <p style="margin-bottom:0.6rem;"><strong>Tâches du poste :</strong> ${m.tasks}</p>
+      <p style="color:var(--muted);font-size:0.9rem;"><strong>Concepts liés :</strong> ${m.link}</p>
+    </div>
+  `).join("");
+}
+
+function showDashboard() {
+  document.getElementById("detail").classList.remove("active");
+  document.getElementById("applied").classList.remove("active");
+  document.getElementById("dashboard").style.display = "block";
+  renderDashboard();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+document.getElementById("homeBtn").addEventListener("click", showDashboard);
+document.getElementById("backBtn").addEventListener("click", showDashboard);
+document.getElementById("backApplied").addEventListener("click", showDashboard);
+document.getElementById("appliedBtn").addEventListener("click", () => {
+  document.getElementById("dashboard").style.display = "none";
+  document.getElementById("detail").classList.remove("active");
+  document.getElementById("applied").classList.add("active");
+  renderApplied();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+document.getElementById("themeBtn").addEventListener("click", () => {
+  currentTheme = currentTheme === "dark" ? "light" : "dark";
+  localStorage.setItem("ecn1463-theme", currentTheme);
+  applyTheme();
+});
+
+// Cursor
+const cursor = document.getElementById("cursor");
+document.addEventListener("mousemove", e => {
+  cursor.style.left = e.clientX + "px";
+  cursor.style.top = e.clientY + "px";
+});
+document.querySelectorAll("button, .card, a").forEach(el => {
+  el.addEventListener("mouseenter", () => cursor.classList.add("hover"));
+  el.addEventListener("mouseleave", () => cursor.classList.remove("hover"));
+});
+
+// Loader
+window.addEventListener("load", () => {
+  setTimeout(() => document.getElementById("loader").classList.add("hidden"), 700);
+  renderDashboard();
+});
+</script>
+</body>
+</html>
